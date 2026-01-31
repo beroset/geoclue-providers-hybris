@@ -189,6 +189,11 @@ HybrisProvider::HybrisProvider(QObject *parent)
 
     QDBusConnection connection = QDBusConnection::sessionBus();
 
+    // QDBusServiceWatcher provides a high-level interface for monitoring D-Bus service
+    // availability. It internally subscribes to org.freedesktop.DBus.NameOwnerChanged
+    // signals, so there's no need to manually connect to NameOwnerChanged.
+    // Services are added/removed dynamically via addWatchedService() in AddReference()
+    // and removeWatchedService() in RemoveReference().
     m_watcher = new QDBusServiceWatcher(this);
     m_watcher->setConnection(connection);
     m_watcher->setWatchMode(QDBusServiceWatcher::WatchForUnregistration);
