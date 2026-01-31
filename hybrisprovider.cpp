@@ -564,6 +564,8 @@ void HybrisProvider::serviceUnregistered(const QString &service)
 
 void HybrisProvider::handleNameOwnerChanged(const QString &name, const QString &oldOwner, const QString &newOwner)
 {
+    // Only handle services we're watching. The contains check prevents duplicate
+    // processing in case QDBusServiceWatcher's serviceUnregistered signal also fires.
     if (!oldOwner.isEmpty() && newOwner.isEmpty() && m_watchedServices.contains(name)) {
         serviceUnregistered(name);
     }
