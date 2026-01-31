@@ -195,6 +195,15 @@ HybrisProvider::HybrisProvider(QObject *parent)
     connect(m_watcher, SIGNAL(serviceUnregistered(QString)),
             this, SLOT(serviceUnregistered(QString)));
 
+    if (!connection.connect(QStringLiteral("org.freedesktop.DBus"),
+                           QStringLiteral("/org/freedesktop/DBus"),
+                           QStringLiteral("org.freedesktop.DBus"),
+                           QStringLiteral("NameOwnerChanged"),
+                           this,
+                           SLOT(handleNameOwnerChanged(QString,QString,QString)))) {
+        qWarning() << "Failed to connect to NameOwnerChanged signal";
+    }
+
     m_connectiond = new ComJollaConnectiondInterface(QStringLiteral("com.jolla.Connectiond"),
                                                      QStringLiteral("/Connectiond"), connection);
 
@@ -551,6 +560,15 @@ void HybrisProvider::serviceUnregistered(const QString &service)
     }
 
     stopPositioningIfNeeded();
+}
+
+void HybrisProvider::handleNameOwnerChanged(const QString &name, const QString &oldOwner, const QString &newOwner)
+{
+    // Only handle services we're watching. The contains check prevents duplicate
+    // processing in case QDBusServiceWatcher's serviceUnregistered signal also fires.
+    if (!oldOwner.isEmpty() && newOwner.isEmpty() && m_watchedServices.contains(name)) {
+        serviceUnregistered(name);
+    }
 }
 
 void HybrisProvider::locationEnabledChanged()

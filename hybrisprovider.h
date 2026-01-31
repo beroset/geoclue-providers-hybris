@@ -127,6 +127,7 @@ private slots:
     void setLocation(const Location &location);
     void setSatellite(const QList<SatelliteInfo> &satellites, const QList<int> &used);
     void serviceUnregistered(const QString &service);
+    void handleNameOwnerChanged(const QString &name, const QString &oldOwner, const QString &newOwner);
     void locationEnabledChanged();
     void injectPosition(int fields, int timestamp, double latitude, double longitude,
                         double altitude, const Accuracy &accuracy);
