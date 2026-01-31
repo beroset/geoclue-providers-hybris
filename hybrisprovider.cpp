@@ -195,12 +195,14 @@ HybrisProvider::HybrisProvider(QObject *parent)
     connect(m_watcher, SIGNAL(serviceUnregistered(QString)),
             this, SLOT(serviceUnregistered(QString)));
 
-    connection.connect(QStringLiteral("org.freedesktop.DBus"),
-                       QStringLiteral("/org/freedesktop/DBus"),
-                       QStringLiteral("org.freedesktop.DBus"),
-                       QStringLiteral("NameOwnerChanged"),
-                       this,
-                       SLOT(handleNameOwnerChanged(QString,QString,QString)));
+    if (!connection.connect(QStringLiteral("org.freedesktop.DBus"),
+                           QStringLiteral("/org/freedesktop/DBus"),
+                           QStringLiteral("org.freedesktop.DBus"),
+                           QStringLiteral("NameOwnerChanged"),
+                           this,
+                           SLOT(handleNameOwnerChanged(QString,QString,QString)))) {
+        qWarning() << "Failed to connect to NameOwnerChanged signal";
+    }
 
     m_connectiond = new ComJollaConnectiondInterface(QStringLiteral("com.jolla.Connectiond"),
                                                      QStringLiteral("/Connectiond"), connection);
